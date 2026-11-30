@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KnitBook</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KnitBook" />
+  <meta name="theme-color" content="#070B14" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: {
+        sans: ['"Microsoft JhengHei"', '"微軟正黑體"', '"Noto Sans TC"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'] } } }
+    };
+  </script>
+
+  <style>
+    html, body { max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+    main, header > div { min-width: 0; }
+    body {
+      background-color: #070B14; color: #F1F5F9;
+      font-family: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", sans-serif;
+      -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070B14; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(11, 18, 33, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    input, select, textarea { box-sizing: border-box; max-width: 100%; }
+    input[type="color"] { padding: 0; border: 0; background: transparent; width: 44px; height: 40px; cursor: pointer; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-dock-item { position: relative; transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .app-dock-item.is-active { transform: translateY(-2px); }
+    .app-dock-item.is-active .dock-icon-shell {
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.38), inset 0 0 0 1px rgba(34, 211, 238, 0.55);
+      border-color: rgba(34, 211, 238, 0.7);
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.24), rgba(15, 23, 42, 0.95));
+    }
+    .app-dock-item.is-active .dock-label { color: #38BDF8; font-weight: 800; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-sky-500 selection:text-white">
+
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-sky-500/40 text-slate-100 text-sm font-medium shadow-2xl flex items-center gap-2 backdrop-blur-md">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i><span id="toast-message">完成</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#070B14]/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0B1B33] to-[#0A1628] border border-cyan-400/60 flex items-center justify-center shadow-[0_0_14px_rgba(34,211,238,0.35),inset_0_0_10px_rgba(14,165,233,0.25)] shrink-0">
+          <svg viewBox="0 0 48 48" class="w-7 h-7" aria-hidden="true">
+            <circle cx="24" cy="24" r="13" fill="none" stroke="#38BDF8" stroke-width="3"/>
+            <path d="M13 20 C20 16 28 17 35 22 M11.5 26 C19 22 29 23 36.5 28 M14 32 C21 29 28 30 34 34" fill="none" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M36 35 L43 42" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="44" cy="43" r="2.2" fill="#FBBF24"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-lg font-black tracking-tight text-white">KnitBook</h1>
+          <span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-bold text-sky-300 tracking-wider">針織手帳</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="openSettings()" title="備份" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"><i data-lucide="settings" class="w-4 h-4"></i></button>
+        <button type="button" onclick="hardReload()" title="重新整理" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-4 space-y-3">
+    <!-- 專案清單（已學會 / 待學習 / 願望清單）與毛線共用的工具列 -->
+    <div class="glass-card rounded-2xl p-3.5 space-y-3 border border-sky-500/25">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="page-title" class="text-base font-bold text-white flex items-center gap-2 min-w-0"></h2>
+        <button type="button" id="btn-add" onclick="onAdd()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 text-xs font-bold shadow-lg shadow-sky-500/25 flex items-center gap-1 shrink-0"><i data-lucide="plus" class="w-4 h-4"></i><span id="btn-add-text">新增</span></button>
+      </div>
+      <div id="craft-chips" class="flex gap-2"></div>
+      <div class="flex gap-2">
+        <input type="search" id="search" oninput="render()" placeholder="搜尋名稱、筆記、品牌…" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+        <select id="sort-select" onchange="setSort(this.value)" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-sky-400"></select>
+      </div>
+      <div id="yarn-summary" class="hidden grid grid-cols-3 gap-2"></div>
+    </div>
+    <div id="list" class="space-y-3"></div>
+  </main>
+
+  <!-- Dock -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#070B14]/92 backdrop-blur-xl border-t border-slate-800/90 pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-xl mx-auto px-3 py-1.5 grid grid-cols-4 gap-1">
+      <button type="button" onclick="switchTab('learned')" id="nav-learned" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">已學會</span>
+      </button>
+      <button type="button" onclick="switchTab('todo')" id="nav-todo" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="book-open" class="w-5 h-5 text-sky-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">待學習</span>
+      </button>
+      <button type="button" onclick="switchTab('wish')" id="nav-wish" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="sparkles" class="w-5 h-5 text-amber-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">願望清單</span>
+      </button>
+      <button type="button" onclick="switchTab('yarn')" id="nav-yarn" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="palette" class="w-5 h-5 text-violet-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">毛線</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 專案 Modal -->
+  <div id="proj-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 id="pm-title" class="text-base font-bold text-white">新增專案</h3>
+        <button type="button" onclick="closeProj()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="pm-id" />
+      <label class="block text-xs text-slate-300">名稱 <span class="text-rose-400">*</span>
+        <input type="text" id="pm-name" maxlength="60" placeholder="例如：麻花圍巾、小熊玩偶" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <div class="text-xs text-slate-300 mb-1">工具</div>
+          <div class="flex gap-2" id="pm-craft"></div>
+        </div>
+        <label class="block text-xs text-slate-300">分類
+          <select id="pm-status" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="learned">已學會</option><option value="todo">待學習</option><option value="wish">願望清單</option>
+          </select></label>
+      </div>
+      <label class="block text-xs text-slate-300">教學 / 圖解連結（點了會跳轉）
+        <input type="url" id="pm-url" placeholder="https://…" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none" /></label>
+      <label class="block text-xs text-slate-300">針號 / 鉤針號
+        <input type="text" id="pm-needle" maxlength="30" placeholder="例如：4.0mm、5/0" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      <div>
+        <div class="text-xs text-slate-300 mb-1">使用的毛線（從「毛線」裡選）</div>
+        <div id="pm-yarns" class="max-h-28 overflow-y-auto space-y-1 rounded-xl bg-slate-900/70 border border-slate-800 p-2"></div>
+      </div>
+      <label class="block text-xs text-slate-300">筆記 / 織法
+        <textarea id="pm-notes" rows="7" placeholder="起針數、織法步驟、段數記錄、心得…" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none leading-relaxed"></textarea></label>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-slate-300">照片</span>
+          <label class="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold cursor-pointer">＋ 拍照 / 選圖<input type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this, 'pm')" /></label>
+        </div>
+        <div id="pm-photos" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="pm-del" onclick="deleteProj()" class="hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 text-sm font-bold">刪除</button>
+        <button type="button" onclick="saveProj()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 毛線 Modal -->
+  <div id="yarn-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3 border border-violet-500/30">
+      <div class="flex items-center justify-between">
+        <h3 id="ym-title" class="text-base font-bold text-white">新增毛線</h3>
+        <button type="button" onclick="closeYarn()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="ym-id" />
+      <label class="block text-xs text-slate-300">品名 <span class="text-rose-400">*</span>
+        <input type="text" id="ym-name" maxlength="40" placeholder="例如：純棉線、馬海毛" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block text-xs text-slate-300">品牌<input type="text" id="ym-brand" maxlength="30" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+        <label class="block text-xs text-slate-300">材質 / 粗細<input type="text" id="ym-fiber" maxlength="30" placeholder="例如：羊毛 中粗" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      </div>
+      <div class="flex items-end gap-3">
+        <label class="block text-xs text-slate-300 flex-1">顏色名稱<input type="text" id="ym-color" maxlength="30" placeholder="例如：奶油白" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+        <label class="block text-xs text-slate-300">色票<input type="color" id="ym-hex" value="#38BDF8" class="mt-1 block rounded-lg" /></label>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="block text-xs text-slate-300">數量（顆 / 球）<input type="number" inputmode="decimal" id="ym-qty" min="0" step="0.5" value="1" oninput="calcYarnTotal()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+        <label class="block text-xs text-slate-300">單價（每顆）<input type="number" inputmode="decimal" id="ym-price" min="0" oninput="calcYarnTotal()" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+      </div>
+      <div id="ym-total" class="text-xs text-slate-400 text-right"></div>
+      <label class="block text-xs text-slate-300">備註（購買處、線長、重量…）<input type="text" id="ym-note" maxlength="80" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-violet-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none" /></label>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-slate-300">照片</span>
+          <label class="px-3 py-1.5 rounded-lg bg-violet-500/15 border border-violet-500/35 text-violet-300 text-xs font-bold cursor-pointer">＋ 拍照 / 選圖<input type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this, 'ym')" /></label>
+        </div>
+        <div id="ym-photos" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="ym-del" onclick="deleteYarn()" class="hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 text-sm font-bold">刪除</button>
+        <button type="button" onclick="saveYarn()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-violet-500 to-sky-400 text-slate-950 font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定 / 備份 Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm rounded-3xl p-5 space-y-3 border border-sky-500/30">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold text-white">備份與還原</h3>
+        <button type="button" onclick="closeSettings()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">資料與照片只存在這支手機的瀏覽器裡。換手機、清除瀏覽器資料前，請先「匯出備份」，到新的地方再「匯入備份」。</p>
+      <div id="stat-box" class="text-[11px] text-slate-500"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportData()" class="py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-bold">匯出備份</button>
+        <label class="py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold text-center cursor-pointer">匯入備份<input type="file" accept=".json,application/json" class="hidden" onchange="importData(this)" /></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片檢視 -->
+  <div id="photo-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-3">
+    <img id="photo-big" class="max-w-full max-h-[88vh] rounded-2xl" alt="" />
+  </div>
+
+  <script>
+    // ==================== 工具 ====================
+    const LS_KEY = 'knitbook_v1';
+    const STATUS = {
+      learned: { label: '已學會', icon: 'check-circle-2', color: 'text-emerald-300' },
+      todo: { label: '待學習', icon: 'book-open', color: 'text-sky-300' },
+      wish: { label: '願望清單', icon: 'sparkles', color: 'text-amber-300' },
+      yarn: { label: '毛線', icon: 'palette', color: 'text-violet-300' }
+    };
+    const CRAFT_STYLE = { '棒針': 'bg-sky-500/15 text-sky-300 border-sky-500/35', '鉤針': 'bg-violet-500/15 text-violet-300 border-violet-500/35' };
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const money = (n) => '\x24' + Math.round(Number(n) || 0).toLocaleString();
+    const uid = (p) => p + '_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+
+    function loadState() {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { s = {}; }
+      return Object.assign({ projects: [], yarns: [], sortP: 'manual', sortY: 'manual' }, s);
+    }
+    let S = loadState();
+    function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { toast('儲存失敗：瀏覽器空間不足'); } }
+
+    let toastTimer = null;
+    function toast(msg) {
+      $('toast-message').textContent = msg;
+      const c = $('toast-container');
+      c.classList.remove('opacity-0', '-translate-y-4');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => c.classList.add('opacity-0', '-translate-y-4'), 2400);
+    }
+    function hardReload() { location.href = location.pathname + '?v=' + Date.now(); }
+
+    // ==================== 桌面圖示 / manifest ====================
+    function setupPwaAssets() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1B33"/><stop offset="1" stop-color="#0A1628"/></linearGradient></defs>
+        <rect width="512" height="512" rx="116" fill="url(#g)"/>
+        <rect x="16" y="16" width="480" height="480" rx="104" fill="none" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="8"/>
+        <circle cx="236" cy="240" r="140" fill="none" stroke="#38BDF8" stroke-width="26"/>
+        <path d="M120 200 C190 160 280 170 350 230 M104 262 C180 222 290 236 372 296 M128 326 C200 292 280 304 340 348" fill="none" stroke="#22D3EE" stroke-width="22" stroke-linecap="round"/>
+        <path d="M352 352 L440 440" stroke="#FBBF24" stroke-width="30" stroke-linecap="round"/>
+        <circle cx="448" cy="448" r="24" fill="#FBBF24"/>
+      </svg>`;
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512; canvas.height = 512;
+        canvas.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        const png = canvas.toDataURL('image/png');
+        $('apple-touch-icon').href = png;
+        const manifest = { name: 'KnitBook', short_name: 'KnitBook', start_url: '.', display: 'standalone', background_color: '#070B14', theme_color: '#070B14', icons: [{ src: png, sizes: '512x512', type: 'image/png' }] };
+        $('app-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // ==================== 照片（IndexedDB）====================
+    const photoCache = new Map();
+    let dbp = null;
+    function openDb() {
+      if (dbp) return dbp;
+      dbp = new Promise((resolve, reject) => {
+        const req = indexedDB.open('knitbook-photos', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('photos', { keyPath: 'id' });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbp;
+    }
+    async function idbPut(id, data) { const db = await openDb(); return new Promise((res, rej) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put({ id, data }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+    async function idbDel(id) { const db = await openDb(); return new Promise((res) => { const tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').delete(id); tx.oncomplete = res; tx.onerror = res; }); }
+    async function idbAll() { const db = await openDb(); return new Promise((res) => { const q = db.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); }); }
+
+    function resizeImage(file, max = 900, q = 0.75) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const s = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', q));
+          };
+          img.onerror = reject; img.src = r.result;
+        };
+        r.onerror = reject; r.readAsDataURL(file);
+      });
+    }
+    function hydratePhotos() {
+      document.querySelectorAll('img[data-pid]').forEach((el) => { const d = photoCache.get(el.dataset.pid); if (d) el.src = d; });
+    }
+    function openPhoto(pid) {
+      const d = photoCache.get(pid); if (!d) return;
+      $('photo-big').src = d; const m = $('photo-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    // Modal 內的照片管理：pm = 專案、ym = 毛線
+    const mp = { pm: { ids: [], added: [] }, ym: { ids: [], added: [] } };
+    async function addPhotos(input, key) {
+      const files = [...input.files]; input.value = '';
+      for (const f of files) {
+        try {
+          const data = await resizeImage(f);
+          const id = uid('ph');
+          photoCache.set(id, data); await idbPut(id, data);
+          mp[key].ids.push(id); mp[key].added.push(id);
+        } catch (e) { toast('這張照片無法讀取'); }
+      }
+      renderModalPhotos(key);
+    }
+    function renderModalPhotos(key) {
+      $(key + '-photos').innerHTML = mp[key].ids.map((id) => `
+        <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-700">
+          <img data-pid="${id}" class="w-full h-full object-cover" alt="" onclick="openPhoto('${id}')" />
+          <button type="button" onclick="removeModalPhoto('${key}', '${id}')" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs leading-none">×</button>
+        </div>`).join('') || '<div class="text-[11px] text-slate-500">還沒有照片</div>';
+      hydratePhotos();
+    }
+    function removeModalPhoto(key, id) { mp[key].ids = mp[key].ids.filter((x) => x !== id); renderModalPhotos(key); }
+    async function commitPhotos(key, originalIds) {
+      const keep = new Set(mp[key].ids);
+      for (const id of originalIds) if (!keep.has(id)) { photoCache.delete(id); await idbDel(id); }
+      mp[key] = { ids: [], added: [] };
+    }
+    async function rollbackPhotos(key) {
+      for (const id of mp[key].added) { photoCache.delete(id); await idbDel(id); }
+      mp[key] = { ids: [], added: [] };
+    }
+
+    // ==================== 分頁 / 工具列 ====================
+    let activeTab = 'learned';
+    let craftFilter = 'all';
+    function switchTab(tab) {
+      activeTab = tab;
+      ['learned', 'todo', 'wish', 'yarn'].forEach((t) => $('nav-' + t).classList.toggle('is-active', t === tab));
+      window.scrollTo({ top: 0 });
+      render();
+    }
+    function setCraft(c) { craftFilter = c; render(); }
+    function setSort(v) { if (activeTab === 'yarn') S.sortY = v; else S.sortP = v; save(); render(); }
+    function onAdd() { if (activeTab === 'yarn') openYarn(); else openProj(null); }
+
+    function render() {
+      const isYarn = activeTab === 'yarn';
+      const meta = STATUS[activeTab];
+      $('btn-add-text').textContent = isYarn ? '新增毛線' : '新增專案';
+      $('craft-chips').classList.toggle('hidden', isYarn);
+      $('yarn-summary').classList.toggle('hidden', !isYarn);
+      const sorts = isYarn
+        ? [['manual', '手動排序'], ['name', '名稱'], ['qty', '數量多→少'], ['value', '價值高→低']]
+        : [['manual', '手動排序'], ['name', '名稱'], ['new', '最新新增']];
+      const cur = isYarn ? S.sortY : S.sortP;
+      $('sort-select').innerHTML = sorts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('');
+      if (!isYarn) {
+        $('craft-chips').innerHTML = ['all', '棒針', '鉤針'].map((c) =>
+          `<button type="button" onclick="setCraft('${c}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${craftFilter === c ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">${c === 'all' ? '全部' : c}</button>`).join('');
+      }
+      if (isYarn) renderYarns(meta); else renderProjects(meta);
+      lucide.createIcons();
+      hydratePhotos();
+    }
+
+    // ==================== 專案清單 ====================
+    function visibleProjects() {
+      const q = $('search').value.trim().toLowerCase();
+      let list = S.projects.filter((p) => p.status === activeTab);
+      if (craftFilter !== 'all') list = list.filter((p) => p.craft === craftFilter);
+      if (q) list = list.filter((p) => (p.name + ' ' + (p.notes || '') + ' ' + (p.needle || '')).toLowerCase().includes(q));
+      if (S.sortP === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+      else if (S.sortP === 'new') list = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list;
+    }
+    function normUrl(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+
+    function renderProjects(meta) {
+      const all = S.projects.filter((p) => p.status === activeTab).length;
+      $('page-title').innerHTML = `<i data-lucide="${meta.icon}" class="w-5 h-5 ${meta.color}"></i><span>${meta.label}</span><span class="text-xs font-normal text-slate-400">（${all}）</span>`;
+      const list = visibleProjects();
+      const manual = S.sortP === 'manual';
+      $('list').innerHTML = list.length ? list.map((p) => {
+        const yarns = (p.yarnIds || []).map((id) => S.yarns.find((y) => y.id === id)).filter(Boolean);
+        const thumb = (p.photoIds || [])[0];
+        const quick = p.status === 'todo' ? `<button type="button" onclick="event.stopPropagation(); setStatus('${p.id}', 'learned')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">✓ 學會了</button>`
+          : p.status === 'wish' ? `<button type="button" onclick="event.stopPropagation(); setStatus('${p.id}', 'todo')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-bold">→ 開始學</button>`
+            : `<button type="button" onclick="event.stopPropagation(); setStatus('${p.id}', 'todo')" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold">↺ 再複習</button>`;
+        return `
+          <div onclick="openProj('${p.id}')" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-sky-500/40 transition-colors">
+            <div class="flex gap-3">
+              ${thumb ? `<img data-pid="${thumb}" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-700" alt="" />` : ''}
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-base font-bold text-white break-words">${esc(p.name)}</div>
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border shrink-0 ${CRAFT_STYLE[p.craft] || CRAFT_STYLE['棒針']}">${esc(p.craft)}</span>
+                </div>
+                ${p.needle ? `<div class="text-[11px] font-mono text-slate-400">針號 ${esc(p.needle)}</div>` : ''}
+                ${p.notes ? `<div class="text-xs text-slate-300 line-clamp-2 break-words whitespace-pre-line">${esc(p.notes.slice(0, 120))}</div>` : ''}
+                ${yarns.length ? `<div class="flex flex-wrap gap-1">${yarns.map((y) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[10px] text-slate-300"><span class="w-2.5 h-2.5 rounded-full border border-slate-600" style="background:${esc(y.hex || '#64748B')}"></span>${esc(y.name)}</span>`).join('')}</div>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                ${p.url ? `<a href="${esc(normUrl(p.url))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-bold flex items-center gap-1"><i data-lucide="external-link" class="w-3 h-3"></i>開啟連結</a>` : ''}
+                ${quick}
+              </div>
+              ${manual ? `<div class="flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); moveItem('p', '${p.id}', -1)" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="event.stopPropagation(); moveItem('p', '${p.id}', 1)" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+              </div>` : ''}
+            </div>
+          </div>`;
+      }).join('') : `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">${all ? '沒有符合的專案' : '還沒有專案，按右上角「新增專案」開始吧 🧶'}</div>`;
+    }
+
+    // 手動排序：和畫面上相鄰的那一筆交換位置
+    function moveItem(kind, id, dir) {
+      const arr = kind === 'p' ? S.projects : S.yarns;
+      const vis = kind === 'p' ? visibleProjects() : visibleYarns();
+      const i = vis.findIndex((x) => x.id === id);
+      const nb = vis[i + dir];
+      if (!nb) return;
+      const a = arr.findIndex((x) => x.id === id), b = arr.findIndex((x) => x.id === nb.id);
+      [arr[a], arr[b]] = [arr[b], arr[a]];
+      save(); render();
+    }
+    function setStatus(id, status) {
+      const p = S.projects.find((x) => x.id === id); if (!p) return;
+      p.status = status; save(); render();
+      toast('已移到「' + STATUS[status].label + '」');
+    }
+
+    // ==================== 專案 Modal ====================
+    let pmCraft = '棒針', pmOriginalPhotos = [];
+    function setPmCraft(c) {
+      pmCraft = c;
+      $('pm-craft').innerHTML = ['棒針', '鉤針'].map((x) =>
+        `<button type="button" onclick="setPmCraft('${x}')" class="flex-1 py-2.5 rounded-xl text-sm font-bold border ${pmCraft === x ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${x}</button>`).join('');
+    }
+    function renderPmYarns(selected) {
+      $('pm-yarns').innerHTML = S.yarns.length ? S.yarns.map((y) => `
+        <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+          <input type="checkbox" value="${y.id}" ${selected.includes(y.id) ? 'checked' : ''} class="accent-sky-500" />
+          <span class="w-3 h-3 rounded-full border border-slate-600" style="background:${esc(y.hex || '#64748B')}"></span>
+          <span class="truncate">${esc(y.name)}${y.color ? '・' + esc(y.color) : ''}</span>
+        </label>`).join('') : '<div class="text-[11px] text-slate-500">還沒有毛線，到「毛線」分頁新增後就能在這裡勾選</div>';
+    }
+    function openProj(id) {
+      const p = id ? S.projects.find((x) => x.id === id) : null;
+      $('pm-id').value = p ? p.id : '';
+      $('pm-title').textContent = p ? '專案內容' : '新增專案';
+      $('pm-name').value = p ? p.name : '';
+      $('pm-status').value = p ? p.status : (activeTab === 'yarn' ? 'todo' : activeTab);
+      $('pm-url').value = p ? p.url || '' : '';
+      $('pm-needle').value = p ? p.needle || '' : '';
+      $('pm-notes').value = p ? p.notes || '' : '';
+      setPmCraft(p ? p.craft : (craftFilter === '鉤針' ? '鉤針' : '棒針'));
+      renderPmYarns(p ? p.yarnIds || [] : []);
+      pmOriginalPhotos = p ? [...(p.photoIds || [])] : [];
+      mp.pm = { ids: [...pmOriginalPhotos], added: [] };
+      renderModalPhotos('pm');
+      $('pm-del').classList.toggle('hidden', !p);
+      const m = $('proj-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    async function closeProj() { await rollbackPhotos('pm'); const m = $('proj-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function saveProj() {
+      const name = $('pm-name').value.trim();
+      if (!name) { toast('請幫專案取個名字'); return; }
+      const id = $('pm-id').value;
+      const data = {
+        name, craft: pmCraft, status: $('pm-status').value, url: $('pm-url').value.trim(), needle: $('pm-needle').value.trim(),
+        notes: $('pm-notes').value, yarnIds: [...$('pm-yarns').querySelectorAll('input:checked')].map((i) => i.value), photoIds: [...mp.pm.ids]
+      };
+      if (id) { const p = S.projects.find((x) => x.id === id); if (p) Object.assign(p, data); }
+      else S.projects.push(Object.assign({ id: uid('p'), createdAt: Date.now() }, data));
+      await commitPhotos('pm', pmOriginalPhotos);
+      save();
+      const m = $('proj-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+      if (data.status !== activeTab && activeTab !== 'yarn') toast('已儲存，並移到「' + STATUS[data.status].label + '」'); else toast('已儲存');
+      render();
+    }
+    async function deleteProj() {
+      const id = $('pm-id').value; const p = S.projects.find((x) => x.id === id);
+      if (!p || !confirm('確定要刪除「' + p.name + '」嗎？')) return;
+      for (const ph of p.photoIds || []) { photoCache.delete(ph); await idbDel(ph); }
+      S.projects = S.projects.filter((x) => x.id !== id);
+      await rollbackPhotos('pm'); save();
+      const m = $('proj-modal'); m.classList.add('hidden'); m.classList.remove('flex'); render(); toast('已刪除');
+    }
+
+    // ==================== 毛線 ====================
+    function visibleYarns() {
+      const q = $('search').value.trim().toLowerCase();
+      let list = [...S.yarns];
+      if (q) list = list.filter((y) => [y.name, y.brand, y.color, y.fiber, y.note].join(' ').toLowerCase().includes(q));
+      if (S.sortY === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+      else if (S.sortY === 'qty') list.sort((a, b) => (b.qty || 0) - (a.qty || 0));
+      else if (S.sortY === 'value') list.sort((a, b) => (b.qty || 0) * (b.price || 0) - (a.qty || 0) * (a.price || 0));
+      return list;
+    }
+    function renderYarns(meta) {
+      $('page-title').innerHTML = `<i data-lucide="${meta.icon}" class="w-5 h-5 ${meta.color}"></i><span>毛線庫存</span><span class="text-xs font-normal text-slate-400">（${S.yarns.length}）</span>`;
+      const qty = S.yarns.reduce((s, y) => s + Number(y.qty || 0), 0);
+      const val = S.yarns.reduce((s, y) => s + Number(y.qty || 0) * Number(y.price || 0), 0);
+      const tile = (l, v, c) => `<div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 text-center"><div class="text-[10px] text-slate-400">${l}</div><div class="text-sm font-mono font-bold ${c} mt-0.5">${v}</div></div>`;
+      $('yarn-summary').innerHTML = tile('種類', S.yarns.length, 'text-violet-300') + tile('總顆數', +qty.toFixed(1), 'text-sky-300') + tile('總價值', money(val), 'text-amber-300');
+      const list = visibleYarns(), manual = S.sortY === 'manual';
+      $('list').innerHTML = list.length ? list.map((y) => {
+        const thumb = (y.photoIds || [])[0];
+        const sub = Number(y.qty || 0) * Number(y.price || 0);
+        return `
+          <div onclick="openYarn('${y.id}')" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-violet-500/40 transition-colors">
+            <div class="flex gap-3">
+              ${thumb ? `<img data-pid="${thumb}" class="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-700" alt="" />`
+                : `<div class="w-20 h-20 rounded-xl shrink-0 border border-slate-700" style="background:${esc(y.hex || '#64748B')}"></div>`}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded-full border border-slate-500 shrink-0" style="background:${esc(y.hex || '#64748B')}"></span>
+                  <span class="text-base font-bold text-white break-words">${esc(y.name)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 break-words">${[y.brand, y.color, y.fiber].filter(Boolean).map(esc).join('・')}</div>
+                ${y.note ? `<div class="text-[11px] text-slate-500 break-words">${esc(y.note)}</div>` : ''}
+                <div class="flex items-center gap-3 text-[11px] font-mono">
+                  <span class="text-slate-300">單價 ${money(y.price)}</span><span class="text-amber-300">小計 ${money(sub)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); adjQty('${y.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-lg leading-none">−</button>
+                <span class="min-w-[3.5rem] text-center text-sm font-mono font-bold text-sky-300">${+Number(y.qty || 0).toFixed(1)} 顆</span>
+                <button type="button" onclick="event.stopPropagation(); adjQty('${y.id}', 1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-lg leading-none">＋</button>
+              </div>
+              ${manual ? `<div class="flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); moveItem('y', '${y.id}', -1)" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="event.stopPropagation(); moveItem('y', '${y.id}', 1)" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+              </div>` : ''}
+            </div>
+          </div>`;
+      }).join('') : `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">${S.yarns.length ? '沒有符合的毛線' : '還沒有毛線，按右上角「新增毛線」，拍下照片、記下顏色數量和單價吧 🎨'}</div>`;
+    }
+    function adjQty(id, d) {
+      const y = S.yarns.find((x) => x.id === id); if (!y) return;
+      y.qty = Math.max(0, +(Number(y.qty || 0) + d).toFixed(1)); save(); render();
+    }
+    function calcYarnTotal() {
+      const t = Number($('ym-qty').value || 0) * Number($('ym-price').value || 0);
+      $('ym-total').textContent = t > 0 ? '小計 ' + money(t) : '';
+    }
+    let ymOriginalPhotos = [];
+    function openYarn(id) {
+      const y = id ? S.yarns.find((x) => x.id === id) : null;
+      $('ym-id').value = y ? y.id : '';
+      $('ym-title').textContent = y ? '毛線內容' : '新增毛線';
+      $('ym-name').value = y ? y.name : ''; $('ym-brand').value = y ? y.brand || '' : ''; $('ym-fiber').value = y ? y.fiber || '' : '';
+      $('ym-color').value = y ? y.color || '' : ''; $('ym-hex').value = y ? y.hex || '#38BDF8' : '#38BDF8';
+      $('ym-qty').value = y ? y.qty : 1; $('ym-price').value = y ? y.price || '' : ''; $('ym-note').value = y ? y.note || '' : '';
+      ymOriginalPhotos = y ? [...(y.photoIds || [])] : [];
+      mp.ym = { ids: [...ymOriginalPhotos], added: [] };
+      renderModalPhotos('ym'); calcYarnTotal();
+      $('ym-del').classList.toggle('hidden', !y);
+      const m = $('yarn-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    async function closeYarn() { await rollbackPhotos('ym'); const m = $('yarn-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function saveYarn() {
+      const name = $('ym-name').value.trim();
+      if (!name) { toast('請填寫毛線品名'); return; }
+      const id = $('ym-id').value;
+      const data = {
+        name, brand: $('ym-brand').value.trim(), fiber: $('ym-fiber').value.trim(), color: $('ym-color').value.trim(), hex: $('ym-hex').value,
+        qty: Math.max(0, Number($('ym-qty').value) || 0), price: Math.max(0, Number($('ym-price').value) || 0), note: $('ym-note').value.trim(), photoIds: [...mp.ym.ids]
+      };
+      if (id) { const y = S.yarns.find((x) => x.id === id); if (y) Object.assign(y, data); }
+      else S.yarns.push(Object.assign({ id: uid('y'), createdAt: Date.now() }, data));
+      await commitPhotos('ym', ymOriginalPhotos);
+      save(); const m = $('yarn-modal'); m.classList.add('hidden'); m.classList.remove('flex'); toast('已儲存'); render();
+    }
+    async function deleteYarn() {
+      const id = $('ym-id').value; const y = S.yarns.find((x) => x.id === id);
+      if (!y || !confirm('確定要刪除「' + y.name + '」嗎？')) return;
+      for (const ph of y.photoIds || []) { photoCache.delete(ph); await idbDel(ph); }
+      S.yarns = S.yarns.filter((x) => x.id !== id);
+      S.projects.forEach((p) => { p.yarnIds = (p.yarnIds || []).filter((i) => i !== id); });
+      await rollbackPhotos('ym'); save();
+      const m = $('yarn-modal'); m.classList.add('hidden'); m.classList.remove('flex'); render(); toast('已刪除');
+    }
+
+    // ==================== 備份 ====================
+    function openSettings() {
+      const m = $('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      $('stat-box').textContent = `目前有 ${S.projects.length} 個專案、${S.yarns.length} 種毛線、${photoCache.size} 張照片。`;
+    }
+    function closeSettings() { const m = $('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function exportData() {
+      const photos = {}; photoCache.forEach((v, k) => { photos[k] = v; });
+      const blob = new Blob([JSON.stringify({ app: 'KnitBook', version: 1, data: S, photos })], { type: 'application/json' });
+      const a = document.createElement('a'); const d = new Date();
+      a.href = URL.createObjectURL(blob); a.download = `knitbook-backup-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`; a.click();
+    }
+    function importData(input) {
+      const f = input.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const j = JSON.parse(String(r.result));
+          if (!j.data || !Array.isArray(j.data.projects)) throw new Error('bad');
+          if (!confirm('匯入會取代目前這支手機上的所有資料，確定嗎？')) return;
+          for (const id of [...photoCache.keys()]) await idbDel(id);
+          photoCache.clear();
+          for (const [id, data] of Object.entries(j.photos || {})) { photoCache.set(id, data); await idbPut(id, data); }
+          S = Object.assign({ projects: [], yarns: [], sortP: 'manual', sortY: 'manual' }, j.data);
+          save(); closeSettings(); render(); toast('已匯入備份');
+        } catch (e) { toast('備份檔格式不正確'); }
+      };
+      r.readAsText(f); input.value = '';
+    }
+
+    // 點視窗外面關閉（按下與放開都在外面才關）
+    const CLOSERS = { 'proj-modal': () => closeProj(), 'yarn-modal': () => closeYarn(), 'settings-modal': () => closeSettings(), 'photo-modal': () => { $('photo-modal').classList.add('hidden'); $('photo-modal').classList.remove('flex'); } };
+    let downTarget = null;
+    document.addEventListener('pointerdown', (e) => { downTarget = e.target; });
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t && t.id && CLOSERS[t.id] && downTarget === t) CLOSERS[t.id]();
+      if (t && t.id === 'photo-big') CLOSERS['photo-modal']();
+    });
+
+    // ==================== 啟動 ====================
+    setupPwaAssets();
+    switchTab('learned');
+    openDb().then(idbAll).then((rows) => { rows.forEach((r) => photoCache.set(r.id, r.data)); hydratePhotos(); }).catch(() => {});
+    lucide.createIcons();
+  </script>
+</body>
+</html>
