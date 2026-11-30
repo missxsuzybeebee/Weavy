@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KnitBook</title>
+  <title>Weavy</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="KnitBook" />
+  <meta name="apple-mobile-web-app-title" content="Weavy" />
   <meta name="theme-color" content="#070B14" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <link id="app-manifest" rel="manifest" href="" />
@@ -80,7 +80,7 @@
           </svg>
         </div>
         <div class="flex items-center gap-2 min-w-0">
-          <h1 class="text-lg font-black tracking-tight text-white">KnitBook</h1>
+          <h1 class="text-lg font-black tracking-tight text-white">Weavy</h1>
           <span class="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-bold text-sky-300 tracking-wider">針織手帳</span>
         </div>
       </div>
@@ -110,7 +110,7 @@
 
   <!-- Dock -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#070B14]/92 backdrop-blur-xl border-t border-slate-800/90 pb-[env(safe-area-inset-bottom)]">
-    <div class="max-w-xl mx-auto px-3 py-1.5 grid grid-cols-4 gap-1">
+    <div class="max-w-xl mx-auto px-2 py-1.5 grid grid-cols-5 gap-0.5">
       <button type="button" onclick="switchTab('learned')" id="nav-learned" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
         <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-300"></i></span>
         <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">已學會</span>
@@ -126,6 +126,10 @@
       <button type="button" onclick="switchTab('yarn')" id="nav-yarn" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
         <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="palette" class="w-5 h-5 text-violet-300"></i></span>
         <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">毛線</span>
+      </button>
+      <button type="button" onclick="switchTab('works')" id="nav-works" class="app-dock-item flex flex-col items-center justify-center py-1 rounded-2xl focus:outline-none">
+        <span class="dock-icon-shell w-10 h-10 rounded-2xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center transition-all"><i data-lucide="image" class="w-5 h-5 text-cyan-300"></i></span>
+        <span class="dock-label text-[11px] font-medium mt-1 text-slate-400">作品集</span>
       </button>
     </div>
   </nav>
@@ -212,6 +216,32 @@
     </div>
   </div>
 
+  <!-- 作品 Modal -->
+  <div id="work-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="glass-card w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl p-5 space-y-3 border border-cyan-500/30">
+      <div class="flex items-center justify-between">
+        <h3 id="wm-title" class="text-base font-bold text-white">新增作品</h3>
+        <button type="button" onclick="closeWork()" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="wm-id" />
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs text-slate-300">作品照片</span>
+          <label class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-xs font-bold cursor-pointer">＋ 拍照 / 選圖<input type="file" accept="image/*" multiple class="hidden" onchange="addPhotos(this, 'wm')" /></label>
+        </div>
+        <div id="wm-photos" class="flex flex-wrap gap-2"></div>
+      </div>
+      <label class="block text-xs text-slate-300">日期
+        <input type="date" id="wm-date" class="mt-1 block w-full min-h-[42px] bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none" /></label>
+      <label class="block text-xs text-slate-300">寫一點文字
+        <textarea id="wm-text" rows="5" placeholder="這件作品的故事、用了什麼線和織法、完成的心情…" class="mt-1 w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none leading-relaxed"></textarea></label>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="wm-del" onclick="deleteWork()" class="hidden px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 text-sm font-bold">刪除</button>
+        <button type="button" onclick="saveWork()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-400 text-slate-950 font-bold text-sm">儲存</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 設定 / 備份 Modal -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-sm rounded-3xl p-5 space-y-3 border border-sky-500/30">
@@ -238,7 +268,8 @@
       learned: { label: '已學會', icon: 'check-circle-2', color: 'text-emerald-300' },
       todo: { label: '待學習', icon: 'book-open', color: 'text-sky-300' },
       wish: { label: '願望清單', icon: 'sparkles', color: 'text-amber-300' },
-      yarn: { label: '毛線', icon: 'palette', color: 'text-violet-300' }
+      yarn: { label: '毛線', icon: 'palette', color: 'text-violet-300' },
+      works: { label: '作品集', icon: 'image', color: 'text-cyan-300' }
     };
     const CRAFT_STYLE = { '棒針': 'bg-sky-500/15 text-sky-300 border-sky-500/35', '鉤針': 'bg-violet-500/15 text-violet-300 border-violet-500/35' };
     const $ = (id) => document.getElementById(id);
@@ -249,7 +280,7 @@
     function loadState() {
       let s = {};
       try { s = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { s = {}; }
-      return Object.assign({ projects: [], yarns: [], sortP: 'manual', sortY: 'manual' }, s);
+      return Object.assign({ projects: [], yarns: [], works: [], sortP: 'manual', sortY: 'manual', sortW: 'new' }, s);
     }
     let S = loadState();
     function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { toast('儲存失敗：瀏覽器空間不足'); } }
@@ -282,7 +313,7 @@
         canvas.getContext('2d').drawImage(img, 0, 0, 512, 512);
         const png = canvas.toDataURL('image/png');
         $('apple-touch-icon').href = png;
-        const manifest = { name: 'KnitBook', short_name: 'KnitBook', start_url: '.', display: 'standalone', background_color: '#070B14', theme_color: '#070B14', icons: [{ src: png, sizes: '512x512', type: 'image/png' }] };
+        const manifest = { name: 'Weavy', short_name: 'Weavy', start_url: '.', display: 'standalone', background_color: '#070B14', theme_color: '#070B14', icons: [{ src: png, sizes: '512x512', type: 'image/png' }] };
         $('app-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -331,7 +362,7 @@
     }
 
     // Modal 內的照片管理：pm = 專案、ym = 毛線
-    const mp = { pm: { ids: [], added: [] }, ym: { ids: [], added: [] } };
+    const mp = { pm: { ids: [], added: [] }, ym: { ids: [], added: [] }, wm: { ids: [], added: [] } };
     async function addPhotos(input, key) {
       const files = [...input.files]; input.value = '';
       for (const f of files) {
@@ -368,30 +399,32 @@
     let craftFilter = 'all';
     function switchTab(tab) {
       activeTab = tab;
-      ['learned', 'todo', 'wish', 'yarn'].forEach((t) => $('nav-' + t).classList.toggle('is-active', t === tab));
+      ['learned', 'todo', 'wish', 'yarn', 'works'].forEach((t) => $('nav-' + t).classList.toggle('is-active', t === tab));
       window.scrollTo({ top: 0 });
       render();
     }
     function setCraft(c) { craftFilter = c; render(); }
-    function setSort(v) { if (activeTab === 'yarn') S.sortY = v; else S.sortP = v; save(); render(); }
-    function onAdd() { if (activeTab === 'yarn') openYarn(); else openProj(null); }
+    function setSort(v) { if (activeTab === 'yarn') S.sortY = v; else if (activeTab === 'works') S.sortW = v; else S.sortP = v; save(); render(); }
+    function onAdd() { if (activeTab === 'yarn') openYarn(); else if (activeTab === 'works') openWork(null); else openProj(null); }
 
     function render() {
       const isYarn = activeTab === 'yarn';
+      const isWorks = activeTab === 'works';
       const meta = STATUS[activeTab];
-      $('btn-add-text').textContent = isYarn ? '新增毛線' : '新增專案';
-      $('craft-chips').classList.toggle('hidden', isYarn);
+      $('btn-add-text').textContent = isYarn ? '新增毛線' : isWorks ? '新增作品' : '新增專案';
+      $('craft-chips').classList.toggle('hidden', isYarn || isWorks);
       $('yarn-summary').classList.toggle('hidden', !isYarn);
       const sorts = isYarn
         ? [['manual', '手動排序'], ['name', '名稱'], ['qty', '數量多→少'], ['value', '價值高→低']]
-        : [['manual', '手動排序'], ['name', '名稱'], ['new', '最新新增']];
-      const cur = isYarn ? S.sortY : S.sortP;
+        : isWorks ? [['new', '日期新→舊'], ['old', '日期舊→新']]
+          : [['manual', '手動排序'], ['name', '名稱'], ['new', '最新新增']];
+      const cur = isYarn ? S.sortY : isWorks ? S.sortW : S.sortP;
       $('sort-select').innerHTML = sorts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('');
-      if (!isYarn) {
+      if (!isYarn && !isWorks) {
         $('craft-chips').innerHTML = ['all', '棒針', '鉤針'].map((c) =>
           `<button type="button" onclick="setCraft('${c}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${craftFilter === c ? 'bg-sky-500/20 border-sky-400 text-sky-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">${c === 'all' ? '全部' : c}</button>`).join('');
       }
-      if (isYarn) renderYarns(meta); else renderProjects(meta);
+      if (isYarn) renderYarns(meta); else if (isWorks) renderWorks(meta); else renderProjects(meta);
       lucide.createIcons();
       hydratePhotos();
     }
@@ -621,17 +654,89 @@
       const m = $('yarn-modal'); m.classList.add('hidden'); m.classList.remove('flex'); render(); toast('已刪除');
     }
 
+    // ==================== 作品集 ====================
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    function visibleWorks() {
+      const q = $('search').value.trim().toLowerCase();
+      let list = [...S.works];
+      if (q) list = list.filter((w) => (w.text || '').toLowerCase().includes(q) || (w.date || '').includes(q));
+      list.sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+      if (S.sortW !== 'old') list.reverse();
+      return list;
+    }
+    function renderWorks(meta) {
+      $('page-title').innerHTML = `<i data-lucide="${meta.icon}" class="w-5 h-5 ${meta.color}"></i><span>作品集</span><span class="text-xs font-normal text-slate-400">（${S.works.length}）</span>`;
+      const list = visibleWorks();
+      if (!list.length) {
+        $('list').innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">${S.works.length ? '沒有符合的作品' : '還沒有作品，按右上角「新增作品」，把完成的作品拍下來吧 📷'}</div>`;
+        return;
+      }
+      let lastMonth = '', html = '';
+      list.forEach((w) => {
+        const month = (w.date || '').slice(0, 7);
+        if (month !== lastMonth) {
+          lastMonth = month;
+          const [y, m] = month.split('-');
+          html += `<div class="text-xs font-bold text-slate-400 pt-1 px-1">${y} 年 ${Number(m)} 月</div>`;
+        }
+        const ids = w.photoIds || [];
+        html += `
+          <div onclick="openWork('${w.id}')" class="glass-card rounded-2xl overflow-hidden cursor-pointer hover:border-cyan-500/40 transition-colors">
+            ${ids[0] ? `<img data-pid="${ids[0]}" class="w-full h-56 object-cover bg-slate-900" alt="" />` : ''}
+            ${ids.length > 1 ? `<div class="flex gap-1.5 p-2 pb-0">${ids.slice(1, 5).map((id) => `<img data-pid="${id}" class="w-14 h-14 rounded-lg object-cover border border-slate-700" alt="" />`).join('')}${ids.length > 5 ? `<div class="w-14 h-14 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs text-slate-400">+${ids.length - 5}</div>` : ''}</div>` : ''}
+            <div class="p-3.5 space-y-1">
+              <div class="text-[11px] font-mono text-cyan-300">${esc(w.date || '')}</div>
+              ${w.text ? `<div class="text-sm text-slate-200 whitespace-pre-line break-words line-clamp-4">${esc(w.text)}</div>` : '<div class="text-xs text-slate-500">（沒有文字）</div>'}
+            </div>
+          </div>`;
+      });
+      $('list').innerHTML = html;
+    }
+    let wmOriginalPhotos = [];
+    function openWork(id) {
+      const w = id ? S.works.find((x) => x.id === id) : null;
+      $('wm-id').value = w ? w.id : '';
+      $('wm-title').textContent = w ? '作品內容' : '新增作品';
+      $('wm-date').value = w ? w.date : todayStr();
+      $('wm-text').value = w ? w.text || '' : '';
+      wmOriginalPhotos = w ? [...(w.photoIds || [])] : [];
+      mp.wm = { ids: [...wmOriginalPhotos], added: [] };
+      renderModalPhotos('wm');
+      $('wm-del').classList.toggle('hidden', !w);
+      const m = $('work-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    async function closeWork() { await rollbackPhotos('wm'); const m = $('work-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function saveWork() {
+      const text = $('wm-text').value.trim();
+      if (!mp.wm.ids.length && !text) { toast('請至少放一張照片或寫一點文字'); return; }
+      const id = $('wm-id').value;
+      const data = { date: $('wm-date').value || todayStr(), text, photoIds: [...mp.wm.ids] };
+      if (id) { const w = S.works.find((x) => x.id === id); if (w) Object.assign(w, data); }
+      else S.works.push(Object.assign({ id: uid('w'), createdAt: Date.now() }, data));
+      await commitPhotos('wm', wmOriginalPhotos);
+      save(); const m = $('work-modal'); m.classList.add('hidden'); m.classList.remove('flex'); toast('已儲存到作品集'); render();
+    }
+    async function deleteWork() {
+      const id = $('wm-id').value; const w = S.works.find((x) => x.id === id);
+      if (!w || !confirm('確定要刪除這件作品嗎？')) return;
+      for (const ph of w.photoIds || []) { photoCache.delete(ph); await idbDel(ph); }
+      S.works = S.works.filter((x) => x.id !== id);
+      await rollbackPhotos('wm'); save();
+      const m = $('work-modal'); m.classList.add('hidden'); m.classList.remove('flex'); render(); toast('已刪除');
+    }
+
     // ==================== 備份 ====================
     function openSettings() {
       const m = $('settings-modal'); m.classList.remove('hidden'); m.classList.add('flex');
-      $('stat-box').textContent = `目前有 ${S.projects.length} 個專案、${S.yarns.length} 種毛線、${photoCache.size} 張照片。`;
+      $('stat-box').textContent = `目前有 ${S.projects.length} 個專案、${S.yarns.length} 種毛線、${S.works.length} 件作品、${photoCache.size} 張照片。`;
     }
     function closeSettings() { const m = $('settings-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function exportData() {
       const photos = {}; photoCache.forEach((v, k) => { photos[k] = v; });
-      const blob = new Blob([JSON.stringify({ app: 'KnitBook', version: 1, data: S, photos })], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ app: 'Weavy', version: 1, data: S, photos })], { type: 'application/json' });
       const a = document.createElement('a'); const d = new Date();
-      a.href = URL.createObjectURL(blob); a.download = `knitbook-backup-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `weavy-backup-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`; a.click();
     }
     function importData(input) {
       const f = input.files[0]; if (!f) return;
@@ -644,7 +749,7 @@
           for (const id of [...photoCache.keys()]) await idbDel(id);
           photoCache.clear();
           for (const [id, data] of Object.entries(j.photos || {})) { photoCache.set(id, data); await idbPut(id, data); }
-          S = Object.assign({ projects: [], yarns: [], sortP: 'manual', sortY: 'manual' }, j.data);
+          S = Object.assign({ projects: [], yarns: [], works: [], sortP: 'manual', sortY: 'manual', sortW: 'new' }, j.data);
           save(); closeSettings(); render(); toast('已匯入備份');
         } catch (e) { toast('備份檔格式不正確'); }
       };
@@ -652,7 +757,7 @@
     }
 
     // 點視窗外面關閉（按下與放開都在外面才關）
-    const CLOSERS = { 'proj-modal': () => closeProj(), 'yarn-modal': () => closeYarn(), 'settings-modal': () => closeSettings(), 'photo-modal': () => { $('photo-modal').classList.add('hidden'); $('photo-modal').classList.remove('flex'); } };
+    const CLOSERS = { 'work-modal': () => closeWork(), 'proj-modal': () => closeProj(), 'yarn-modal': () => closeYarn(), 'settings-modal': () => closeSettings(), 'photo-modal': () => { $('photo-modal').classList.add('hidden'); $('photo-modal').classList.remove('flex'); } };
     let downTarget = null;
     document.addEventListener('pointerdown', (e) => { downTarget = e.target; });
     document.addEventListener('click', (e) => {
